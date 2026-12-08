@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One day in a house that runs on sunlight: a 3D solar demo</title>
+<meta name="description" content="Scroll through one day in a Tamil Nadu home with rooftop solar and a battery, take the equipment apart in 3D, and work out the PM Surya Ghar subsidy.">
+<meta name="theme-color" content="#14203f">
+<meta property="og:title" content="One day in a house that runs on sunlight">
+<meta property="og:description" content="An interactive 3D demo: sunrise to power cut, in one scroll.">
+<meta property="og:image" content="https://prajwalsaggurthi.github.io/solar-home-3d/poster.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314203f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffab1f'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/index-DB-z7Qt5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-zVO4Sn5R.css">
+</head>
+<body>
+<a class="skip" href="#cost">Skip to the cost calculator</a>
+<div class="backdrop" aria-hidden="true"><canvas id="stage"></canvas><div class="scrim"></div></div>
+<p id="loading" role="status">Building the house…</p>
+
+<header class="top">
+  <a href="#start" class="name">Solar home <span>3D demo</span></a>
+  <nav aria-label="Page">
+    <a href="#parts">Equipment</a>
+    <a href="#cost" class="btn">Work out your cost</a>
+  </nav>
+</header>
+
+<aside class="meter" aria-label="House at this time of day">
+  <p class="clock" id="clock">6:25 AM</p>
+  <dl>
+    <div><dt>Solar</dt><dd id="m-solar">0 kW</dd></div>
+    <div><dt>House</dt><dd id="m-load">0 kW</dd></div>
+    <div><dt>Battery</dt><dd id="m-bat">20%</dd></div>
+    <div><dt id="m-grid-l">From grid</dt><dd id="m-grid">0 kW</dd></div>
+  </dl>
+</aside>
+
+<main>
+  <div id="story">
+    <section class="beat hero" id="start">
+      <div>
+        <h1>One day in a house that runs on sunlight</h1>
+        <p>A flat-roof home in Tamil Nadu, with six solar panels and a battery. Scroll, and the sun moves.</p>
+      </div>
+    </section>
+    <section class="beat"><div>
+      <h2>Sunlight lands on the roof</h2>
+      <p>Six 540-watt panels, tilted 12 degrees to face south. They turn light straight into electricity. Nothing moves and nothing burns.</p>
+    </div></section>
+    <section class="beat"><div>
+      <h2>The inverter makes it usable</h2>
+      <p>Panels give direct current. Fans, lights and fridges need alternating current. The inverter on the porch wall converts it, and the house gets it first.</p>
+    </div></section>
+    <section class="beat"><div>
+      <h2>The battery fills before noon</h2>
+      <p>On a clear morning the panels make several times what the house is using. The rest goes into the battery below the inverter.</p>
+    </div></section>
+    <section class="beat"><div>
+      <h2>By lunch there is power to spare</h2>
+      <p>The battery is full, so the extra goes out to the street line. With net metering, those units come off your bill.</p>
+    </div></section>
+    <section class="beat"><div>
+      <h2>After sunset, the battery takes over</h2>
+      <p>The lights and the fan are running on power the roof collected this morning.</p>
+    </div></section>
+    <section class="beat"><div>
+      <h2>Then the street loses power</h2>
+      <p>This house stays on. At this evening’s load the battery lasts about three hours, and longer if you switch a few things off.</p>
+    </div></section>
+    <section class="beat day" id="day"><div class="panel">
+      <div class="panel-head">
+        <h2>Set the time yourself</h2>
+        <label class="switch"><input type="checkbox" id="cut" role="switch"><span class="track"></span>Power cut</label>
+      </div>
+      <div class="chart">
+        <p class="keys"><span class="k-solar">Solar</span><span class="k-load">House</span></p>
+        <svg id="graph" viewBox="0 0 960 130" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <input type="range" id="hour" min="0" max="24" step="0.05" value="20.75" aria-label="Time of day">
+        <div class="ticks" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
+      </div>
+      <p id="say" aria-live="polite"></p>
+    </div></section>
+  </div>
+
+  <section class="parts" id="parts">
+    <div class="parts-text">
+      <h2>Take the equipment apart</h2>
+      <div class="tabs" role="tablist" aria-label="Equipment">
+        <button role="tab" id="t-panel" aria-controls="part" aria-selected="true">Panel</button>
+        <button role="tab" id="t-inverter" aria-controls="part" aria-selected="false" tabindex="-1">Inverter</button>
+        <button role="tab" id="t-battery" aria-controls="part" aria-selected="false" tabindex="-1">Battery</button>
+      </div>
+      <div id="part" role="tabpanel" aria-labelledby="t-panel">
+        <p id="part-text"></p>
+        <ul id="part-list"></ul>
+      </div>
+    </div>
+    <div class="viewer">
+      <canvas id="studio" role="img" aria-label="3D model of a solar panel"></canvas>
+      <div class="viewer-bar">
+        <button id="left" aria-label="Turn the model left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h9a7 7 0 0 1 7 7v2"/></svg></button>
+        <label>Take apart<input type="range" id="apart" min="0" max="1" step="0.01" value="0"></label>
+        <button id="right" aria-label="Turn the model right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5M20 10h-9a7 7 0 0 0-7 7v2"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cost" id="cost">
+    <div class="cost-in">
+      <h2>What it costs after the subsidy</h2>
+      <p>PM Surya Ghar pays part of a home system. Move the slider, or type in a quote you already have.</p>
+      <div class="field">
+        <label for="kw">System size <output id="kw-out" for="kw">3 kW</output></label>
+        <input type="range" id="kw" min="1" max="10" step="0.5" value="3">
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="quote">Installed price, ₹</label>
+          <input type="text" inputmode="numeric" id="quote" autocomplete="off" aria-describedby="quote-err">
+          <p class="err" id="quote-err"></p>
+        </div>
+        <div class="field">
+          <label for="rate">What you pay per unit, ₹</label>
+          <input type="text" inputmode="decimal" id="rate" value="8" autocomplete="off" aria-describedby="rate-err">
+          <p class="err" id="rate-err"></p>
+        </div>
+      </div>
+    </div>
+    <div class="bill" aria-live="polite">
+      <dl>
+        <div><dt>Installed price</dt><dd id="r-price"></dd></div>
+        <div><dt>Central subsidy</dt><dd id="r-sub"></dd></div>
+        <div class="sum"><dt>You pay</dt><dd id="r-net"></dd></div>
+        <div><dt>Solar units a month</dt><dd id="r-units"></dd></div>
+        <div><dt>Off your bill each month</dt><dd id="r-save"></dd></div>
+        <div><dt>Pays for itself in</dt><dd id="r-back"></dd></div>
+      </dl>
+      <a id="wa" class="btn" target="_blank" rel="noopener">Send this estimate on WhatsApp</a>
+    </div>
+    <p class="fine">Subsidy for homes: ₹30,000 per kW for the first 2 kW and ₹18,000 for the third, so ₹78,000 at most. Checked on 9 December 2026; the scheme runs to 31 March 2027. Units assume 120 to 140 per kW a month. Savings assume every unit is worth the rate you typed, so your real bill will differ. The price starts at ₹73,000 per kW as a placeholder and does not include a battery.</p>
+  </section>
+
+  <section class="visit" id="visit">
+    <div>
+      <h2>Ask for a roof visit</h2>
+      <p>On a live site this form would reach the sales team. Here it only checks what you type, and nothing is sent or saved.</p>
+    </div>
+    <form id="lead" novalidate>
+      <div class="field"><label for="n">Name</label><input id="n" name="name" autocomplete="name" aria-describedby="n-err"><p class="err" id="n-err"></p></div>
+      <div class="field"><label for="m">Mobile number</label><input id="m" name="tel" type="tel" autocomplete="tel" aria-describedby="m-err"><p class="err" id="m-err"></p></div>
+      <div class="field"><label for="z">PIN code</label><input id="z" name="pin" inputmode="numeric" autocomplete="postal-code" aria-describedby="z-err"><p class="err" id="z-err"></p></div>
+      <button class="btn">Try the form</button>
+      <p id="lead-done" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p>A concept demo by Prajwal Saggurthi. It is not the website of a real solar company, and the house, products and daily figures are illustrative. The 3D models are drawn in code with Three.js.</p>
+</footer>
+<noscript><p class="nojs">The 3D house needs JavaScript. The text on this page works without it.</p></noscript>
+</body>
+</html>
